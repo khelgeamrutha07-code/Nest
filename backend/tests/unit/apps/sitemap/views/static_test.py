@@ -77,6 +77,17 @@ class TestStaticSitemap:
         mock_aggregate.assert_called_once_with(latest=ANY)
         assert result == dt
 
+    @patch("apps.sitemap.views.static.Repository.objects.aggregate")
+    def test_lastmod_with_repository_path(self, mock_aggregate, sitemap):
+        latest = timezone.now()
+        mock_aggregate.return_value = {"latest": latest}
+
+        item = {"path": "/repositories"}
+        result = sitemap.lastmod(item)
+
+        mock_aggregate.assert_called_once_with(latest=ANY)
+        assert result == latest
+
     def test_limit(self, sitemap):
         assert sitemap.limit == 50000
 
