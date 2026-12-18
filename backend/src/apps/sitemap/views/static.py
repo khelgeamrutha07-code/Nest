@@ -17,6 +17,17 @@ from apps.sitemap.views.base import BaseSitemap
 class StaticSitemap(BaseSitemap):
     """A sitemap for static routes that includes all other dynamic sitemaps."""
 
+    path_to_model = {
+        "/chapters": Chapter,
+        "/committees": Committee,
+        "/contribute": Project,
+        "/members": User,
+        "/organizations": Organization,
+        "/projects": Project,
+        "/repositories": Repository,
+        "/snapshots": Snapshot,
+    }
+
     def changefreq(self, item) -> str:
         """Return the change frequency for a static route item.
 
@@ -59,22 +70,12 @@ class StaticSitemap(BaseSitemap):
         Returns:
             datetime: Last modification timestamp based on the most recently updated
                 object of the corresponding model, or current time if no model mapping exists.
-
         """
-        path_to_model = {
-            "/chapters": Chapter,
-            "/committees": Committee,
-            "/contribute": Project,
-            "/members": User,
-            "/organizations": Organization,
-            "/projects": Project,
-            "/repositories": Repository,
-            "/snapshots": Snapshot,
-        }
+        model = self.path_to_model.get(item["path"])
 
         return (
-            model.objects.aggregate(latest=Max("updated_at"))["latest"]  #  type: ignore[attr-defined]
-            if (model := path_to_model.get(item["path"]))
+            model.objects.aggregate(latest=Max("updated_at"))["latest"]
+            if model
             else datetime.now(UTC)
         )
 
